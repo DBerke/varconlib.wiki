@@ -2,8 +2,25 @@ Welcome to the VarConLib wiki, for instructions on using the Varying Constants L
 
 There's not much here yet, but this resource will be expanded over time.
 
+### Installing
+To clone the VarConLib repository from GitHub onto your computer, use this command:
 
-Steps involved
+`$ git clone https://github.com/DBerke/varconlib.git`
+
+This will create a `varconlib` directory in the directory you ran the command in, which is the "top level" directory for the code. You may want to create a conda environment to contain the versions of libraries used in VarConLib. Next, run this command from within the `varconlib` directory just created:
+
+`$ pip install -r requirements.txt -r requirements_dev.txt -e .`
+
+This installs VarConLib in "editable" mode, such that your computer will run from the code in that directory substructure, allowing changes you make to be immediately visible the next time you import VarConLib. Although not required, the suggested importing method as:
+
+```python
+import varconlib as vcl
+```
+
+as this is used in VarConLib itself.
+
+### Running tests after installing
+See [this page](https://github.com/DBerke/varconlib/wiki/Running-tests). Most tests can be run simply with `$ pytest` in the top level directory, but will need some additional data files downloaded to run all tests.
 
 ### Selecting transitions and transition pairs
 See [this page](https://github.com/DBerke/varconlib/wiki/Selecting-transitions-and-transition-pairs).
