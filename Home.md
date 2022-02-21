@@ -29,7 +29,7 @@ See [this page](https://github.com/DBerke/varconlib/wiki/Selecting-transitions-a
 - HARPS: For an explanation of how VarConLib prepares HARPS files, see [this page](https://github.com/DBerke/varconlib/wiki/Preparing-HARPS-spectra-for-measuring-absorption-feature-profiles).
 
 ### Fitting transitions in spectra
-- HARPS
+- HARPS: For explanation of the `find_transitions.py` script and how it works with HARPS spectra, see [here](https://github.com/DBerke/varconlib/wiki/Fitting-absorption-features-in-spectra).
 
 ### Performing additional corrections and measuring pair separations
 To-do.
