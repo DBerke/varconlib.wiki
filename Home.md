@@ -26,7 +26,7 @@ See [this page](https://github.com/DBerke/varconlib/wiki/Running-tests). Most te
 See [this page](https://github.com/DBerke/varconlib/wiki/Selecting-transitions-and-transition-pairs).
 
 ### Preparing spectra
-- HARPS
+- HARPS: For an explanation of how VarConLib prepares HARPS files, see [this page](https://github.com/DBerke/varconlib/wiki/Preparing-HARPS-spectra-for-measuring-absorption-feature-profiles).
 
 ### Fitting transitions in spectra
 - HARPS
