@@ -11,7 +11,12 @@ For fitting absorption features in spectra, VarConLib uses the `find_transitions
       - 2010-04-21/
         - HARPS.2010-04-21T03:55:19.107_e2ds_A.fits
 ```
-Other files present in the directories along with the "*e2ds_A.fits" files are unused and can be ignored.
+The processed versions of these files can be downloaded using the following command:
+
+`$ curl -OL https://www.dropbox.com/s/pqffpueg9nfbog4/HD117618.zip`
+This .zip file should be extracted in the directory given as `output_dir` in the VarConLib config file.
+
+Other files present in the directories along with the "*e2ds_A.fits" files, if any, are unused and can be ignored (there are no extra files in the .zip archive listed above).
 
 `find_transitions.py` will create a directory with the same name as the input directory (in the example above, `HD117618`) in the `data_dir` defined in the VarConLib config file. In this directory it will create a log file with a record of what did in the process of fitting absorption features in the star's spectra. It will then proceed to search for each transition in `final_transitions_selection.pkl` and fit them using the `GaussianFit` class in `varconlib/fitting/model_fits.py`.
 
