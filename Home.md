@@ -31,6 +31,8 @@ See [this page](https://github.com/DBerke/varconlib/wiki/Selecting-transitions-a
 ### Fitting transitions in spectra
 - HARPS: For explanation of the `find_transitions.py` script and how it works with HARPS spectra, see [here](https://github.com/DBerke/varconlib/wiki/Fitting-absorption-features-in-spectra).
 
+- See [this page](https://github.com/DBerke/varconlib/wiki/Overview-of-the-GaussianFit-class) for an overview of the `GaussianFit` class which handles the actual fitting of absorption features.
+
 ### Performing additional corrections and measuring pair separations
 To-do.
 
