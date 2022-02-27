@@ -13,10 +13,19 @@ For fitting absorption features in spectra, VarConLib uses the `find_transitions
 ```
 The processed versions of these files can be downloaded using the following command:
 
-`$ curl -OL https://www.dropbox.com/s/pqffpueg9nfbog4/HD117618.zip`
-This .zip file should be extracted in the directory given as `output_dir` in the VarConLib config file.
+```
+$ curl -OL https://www.dropbox.com/s/pqffpueg9nfbog4/HD117618.zip
+```
 
-Other files present in the directories along with the "*e2ds_A.fits" files, if any, are unused and can be ignored (there are no extra files in the .zip archive listed above).
+This .zip file should be extracted in the directory given as `output_dir` in the VarConLib config file. In addition, the files containing the coefficients to create the wavelength calibration scale and the blaze function for each observation can be downloaded using the following commands.
+```
+$ curl -OL https://www.dropbox.com/s/db6feeh18ujfvjt/HD117618_wavelength_cal_files.zip
+$ curl -OL https://www.dropbox.com/s/7n9gsoyk403gxj3/HD117618_blaze_cal_files.zip
+```
+
+These two ZIP archives should be extracted into the directories defined as `harps_wavelength_cal_dir` and `harps_blaze_files_dir` in the VarConLib config, respectively.
+
+Other files present in the directories along with the "*e2ds_A.fits" files, if any, are unused and can be ignored (though ZIP archive listed above has had such extraneous files removed).
 
 `find_transitions.py` will create a directory with the same name as the input directory (in the example above, `HD117618`) in the `data_dir` defined in the VarConLib config file. In this directory it will create a log file with a record of what did in the process of fitting absorption features in the star's spectra. It will then proceed to search for each transition in `final_transitions_selection.pkl` and fit them using the `GaussianFit` class in `varconlib/fitting/model_fits.py`.
 
