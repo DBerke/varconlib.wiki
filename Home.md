@@ -33,8 +33,5 @@ See [this page](https://github.com/DBerke/varconlib/wiki/Selecting-transitions-a
 
 - See [this page](https://github.com/DBerke/varconlib/wiki/Overview-of-the-GaussianFit-class) for an overview of the `GaussianFit` class which handles the actual fitting of absorption features.
 
-### Performing additional corrections and measuring pair separations
-To-do.
-
-### Fitting transitions wavelengths and pair separations across stars
-To-do.
+### Fitting pair separations across stars
+Described on [this page](https://github.com/DBerke/varconlib/wiki/Fitting-pair-separations-across-stars-as-a-function-of-stellar-parameters) (work in progress).
