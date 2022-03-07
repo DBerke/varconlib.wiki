@@ -38,7 +38,44 @@ To help with finding the data for specific transitions or pairs, `Star` contains
     - `obsRVOffsetsArray`: a 1D array containing the median of the values of each row in `fitOffsetsCorrectedArray`. What this does is find a normalization factor for each observation that is sensitive to changes in radial velocity of the star between observation, such as from exoplanets.
     - `fitOffsetsNormalizedArray`: created by subtracted the normalization factor for each observation from all transitions offsets in that observation, e.g., `fitOffsetsCorrectedArray - obsRVOffsetsArray`. This removes changes in radial velocity from transition offsets. This step is *not* applied to the raw wavelengths, since the differential pair separations are not affected by changes in radial velocity.
 
-## Using `multi_fit_stars.py` (work in progress!)
+# Measuring pair separations
+At this point it is assumed that you have run `find_transitions.py` on a number of stars (which may have differing numbers of observations), and have the results for each star saved as compressed (using LZMA compression) pickle file. This process will mainly use three scripts, `multi_fit_stars.py` (to perform fitting of transitions and pairs across stars), `modify_stars.py` (a convenience wrapper around methods in the `Star` class), and `generate_stellar_database.py` (which collates information across stars into one file/data structure for easy access).
+
+1. The first step is to run `generate_stellar_database.py` to collect data from stars together in once place for `multi_fit_stars.py` to read. The basic call will look like this:
+   ```
+   $ generate_stellar_database.py <main_directory> <names_of_star_directories_to_use> --transitions-only --casagrande2011
+   ```
+   Here, <main_directory> should be the directory containing the directories for individual stars, likely the same as that defined by `data_output_dir` in the VarConLib config file. `--transitions-only` is because data on pair separations doesn't exist yet, so trying to read it from `Star` will cause a crash. `--casagrande2011` refers to the paper to use for stellar parameter values (the other option is `--nordstrom2004`, but it should be avoided). An example might look like:
+   ```
+   $ generate_stellar_database.py /Users/dberke/data_output Vesta HD45184 HD146233 HD20782 --transitions-only --casagrande2011
+   ```
+   If a `Star` instance has not been created for each star yet (and its data saved to HDF5) they will be created now. There is also a `--recreate-stars` flag which may be used to force the rebuilding of all named stars.
+   The script will save its output to the directory defined as `databases_dir` in the VarConLib config as "stellar_db_uncorrected.hdf5". (Despite the usage of the term 'database', there is no SQL involved.)
+2. Next, run `multi_fit_stars.py`, which will use the data collected in the file from `generate_stellar_database.py`. `multi_fit_stars.py` takes several important flags:
+   * (Required) A flag denoting whether it is to fit transitions or pairs. This can be either `-T, --transitions`, or `-P, --pairs`. It is necessary to have one of these flags for it to run, but not both.
+   * (Required) A flag denoting the form of the function used to fit the transitions/pairs. All functions are multi-variate in stellar effective temperature, metallicity, and surface gravity. For our purposes, we found a function quadratic in all terms (`--quadratic`) to work best.
+   * (Optional) A flag determining the sigma-clipping cutoff limit. The default is 2.5.
+   For this step, use the following call:
+   ```
+   $ multi_fit_stars.py -T --quadratic --sigma 3.0
+   ```
+   This script will, for each transition in `final_transitions_selection.pkl`, take the weighted mean value for each star (created from all observations of that star) and then fit these weighted mean values as a function of each star's three stellar parameters of interest. The fitting results, with the function used and the best-fit coefficients for each transition, will be saved to an HDF5 file in a directory called `fit_params` within the `data_output_dir` defined in the VarConLib config. The name of the file will be of the form "<model_name>_<fit_target>_<#sigma>sigma_hdf5", e.g., "quadratic_transitions_3.0sigma.hdf5".
+   There will also be a directory created within the `data_output_dir` with a name of the form `stellar_parameter_fits_<fit_target>_<#sigma>sigma/<model_name>`, e.g. `stellar_parameter_fits_transitions_3.0sigma/quadratic`. This folder will contain plots of the fit for each transition, and a CSV file containing some information about the fits for each transition, namely the chi-squared value, sigma, and sigma_** for both pre- and post- observations.
+3. After this, there are three methods of `Star` which will need to be called (though not all at once): `createTransitionModelCorrectedArrays`, `createPairSeparationArrays`, and `createPairModelCorrectedArrays`. For now, the first two methods need to be called in each star, which can be accomplished with the `modify_stars.py` script. This script takes a list of star names (assumed to correspond to directories in the `data_output_dir` and a few flags. For this step, use the following parameters:
+   ```
+   $ modify_stars.py <list of star names> --transitions --sigma 3.0
+   ```
+   This will go through each star, create a `Star` object, and run `createTransitionModelCorrectedArrays` and `createPairSeparationArrays`. The first method will create the following arrays and add them to the saved information for that `Star`:
+   * `transitionModelOffsetsArray`: contains the offset from the model for each transition measurement for the star, for all observations. Any values which are found to be outliers beyond the 'sigma' value given will be listed as 'NaN', so that they cannot be accidentally used in future.
+   * `transitionModelErrorsArray`: a copy of `fitErrorsArray`, masked so that the same values as `transitionModelOffsetsArray` are NaN.
+   * `transitionModelArray`: this array has only two rows, for pre- (0) and post (1) fiber-change observations, with as many columns as transitions. Each column contains the model value(s) for the associated transition.
+   * `transitionSysErrorsArray`: similarly, this array has 2 rows and as many columns as transitions, and contains the sigma_** value(s) for each transition for the pre- and post- eras.
+   After this, `createPairSeparationArrays` will create the following arrays (this is where the actual pair separations are measured):
+   * `pairSeparationsArray`: contains the measured pair separation for each pair in `final_pair_selection.pkl`, for each observation of the star. These are measured from the values in `firMeansCCDCorrectedArray` (so the normalization step to remove changes in stellar radial velocity from e.g. exoplanets is not applied to these values). During this step `fitMeansCCDCorrectedArray` has the mask from `createTransitionModelCorrectedArrays` applied, so any outliers are marked as NaN.
+   * `pairSepErrorsArray`: the quadrature sum of the error for both component transitions in the pair, from `fitErrorsArray`.
+   At the end of this step the pair separation measurements will have been taken, and are ready for fitting similar to the transitions.
+   
+### Still under constructon!
 
 - For transitions:
 	1. For each transition, use the weighted mean value for each star, and the maximum of either the error on the mean or the error on the weighted mean, to fit the offset from fitOffsetsNormalizedArray across all stars as a function of stellar T_eff, [Fe/H], and log g. Simultaneously find the remaining systematic error while self-consistently excluding outliers at the 2.5 sigma level.
