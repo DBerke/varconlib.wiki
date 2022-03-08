@@ -66,7 +66,7 @@ At this point it is assumed that you have run `find_transitions.py` on a number 
    $ modify_stars.py <list of star names> --transitions --sigma 3.0
    ```
    This will go through each star, create a `Star` object, and run `createTransitionModelCorrectedArrays` and `createPairSeparationArrays`. The first method will create the following arrays and add them to the saved information for that `Star`:
-   * `transitionModelOffsetsArray`: contains the offset from the model for each transition measurement for the star, for all observations. Any values which are found to be outliers beyond the 'sigma' value given will be listed as 'NaN', so that they cannot be accidentally used in future.
+   * `transitionModelOffsetsArray`: contains the offset from the model for each transition measurement for the star, for all observations. Any values which are found to be outliers beyond the 'sigma' value given will be listed as 'NaN', so that they cannot be accidentally used in future. Generally, unless stated otherwise, values are in m/s; all arrays should also have units attached using the "Unyt" Python package.
    * `transitionModelErrorsArray`: a copy of `fitErrorsArray`, masked so that the same values as `transitionModelOffsetsArray` are NaN.
    * `transitionModelArray`: this array has only two rows, for pre- (0) and post (1) fiber-change observations, with as many columns as transitions. Each column contains the model value(s) for the associated transition.
    * `transitionSysErrorsArray`: similarly, this array has 2 rows and as many columns as transitions, and contains the sigma_** value(s) for each transition for the pre- and post- eras.
@@ -74,18 +74,29 @@ At this point it is assumed that you have run `find_transitions.py` on a number 
    * `pairSeparationsArray`: contains the measured pair separation for each pair in `final_pair_selection.pkl`, for each observation of the star. These are measured from the values in `firMeansCCDCorrectedArray` (so the normalization step to remove changes in stellar radial velocity from e.g. exoplanets is not applied to these values). During this step `fitMeansCCDCorrectedArray` has the mask from `createTransitionModelCorrectedArrays` applied, so any outliers are marked as NaN.
    * `pairSepErrorsArray`: the quadrature sum of the error for both component transitions in the pair, from `fitErrorsArray`.
    At the end of this step the pair separation measurements will have been taken, and are ready for fitting similar to the transitions.
-   
-### Still under constructon!
+4. At this stage, run `generate_stellar_database.py` again without the `--transitions-only` flag, e.g.:
+   ```
+   $ generate_stellar_database.py /Users/dberke/data_output Vesta HD45184 HD146233 HD20782 --casagrande2011
+   ```
+   This will collect the pair separation measurements into the database HDF5 file (overwriting the previous one).
+5. Now, `multi_fit_stars.py` can be run again to fit pair separations across all stars. For pairs, we decided on a slightly more conservative 4-sigma cut:
+   ```
+   $ multi_fit_stars.py -P --quadratic --sigma 4.0
+   ```
+   The script will produce output similar to that in step 2 from fitting transitions, just with 'pairs' in the name rather than 'transitions'.
+6. Finally, run `modify_stars.py` again with the following parameters:
+   ```
+   $ modify_stars.py <list of star names> --pairs --sigma 4.0
+   ```
+   This will call the `createPairModelCorrectedArrays` method of each `Star`, creating some arrays analogous to those produced for `createTransitionModelCorrectedArrays`:
+   * `pairModelOffsetsArray`: an array containing the measured pair separation minus the model value for each pair in the star. Any pair separations which were not created due to one or both transitions being outliers, or which are themselves outliers, are denoted by NaN.
+   * `pairModelErrorsArray`: a copy of `pairSepErrorsArray`, masked the same as `pairModelOffsetsArray`.
+   * `pairModelArray`: similar to `transitionModelArray`, this is a 2-row table containing the model-expected value for each pair, for the pre- and post- fiber-change eras. (Pre = 0, post = 1.)
+   * `pairSysErrorsArray`: similar to `transitionSysErrorsArray`, this is a 2-row table containing the sigma_** (excess scatter) for each pair.
+7. At this point, all the information is stored in `Star` objects (if I'd thought of it and had the time, I'd probably have made it so that running `generate_stellar_database.py` a third time would collect all the pair model comparison information). To write out results for stars, use the `save_pair_separations.py` script like so:
+   ```
+   $ save_pair_separations.py <list of star names in 'data_output_dir'> --pairs
+   ```
+This will create a directory within `data_output_dir` named `pair_separation_files`, within which will be two directories named "pre" and "post". Inside these directories the script will create a .csv file for each pair, with one row for each star given on the command line. These rows will contain the star name, number of observations in the relevant era (pre or post), the offset from the model for weighted mean offset of that pair, the statistical and systematic error, the chi-squared per degree of freedom for that pair over all observations of the star, and then the offset, statistical error, systematic error, and chi-squared per DOF for the two transitions in the pair (blue, then red). (This file is generated by calling the `formatPairData` method of `Star`.)
 
-- For transitions:
-	1. For each transition, use the weighted mean value for each star, and the maximum of either the error on the mean or the error on the weighted mean, to fit the offset from fitOffsetsNormalizedArray across all stars as a function of stellar T_eff, [Fe/H], and log g. Simultaneously find the remaining systematic error while self-consistently excluding outliers at the 2.5 sigma level.
-	2. Use the model function, the coefficients determined for each transition, and the star's stellar parameters to calculate a model value of the shift (stored in transitionModelArray) to apply to each transition for that star, creating transitionModelOffsetsArray.
-	3. Using this information, mask any individual transition measurements which are outliers (transitionsOutliersMask), and apply this same mask to fitErrorsArray to get transitionModelErrorsArray.
-	4. Save the sigma_sys values found for each transition in a two-row (pre, post) array, transitionSysErrorArray.
-- For pairs:
-	1. Using transitionOutliersMask to mask 2.5-sigma outlying transitions in fitMeansCorrectedArray (as determined by the model and the star's parameters), measure pair velocity separation between each pair of transition wavelengths (after Milaković corrections) where neither transition is an outlier in pairSeparationsArray, with pairSepErrorsArray being the quadrature sum of the statistical error of both transitions.
-	2. Externally, for each pair use the weighted mean value for each star, and the maximum of either the error on the mean or the error on the weighted mean, to fit the value across all stars as a function of stellar T_eff, [Fe/H], and log g. Simultaneously, find the remaining systematic error while self-consistently excluding outliers at the 4 sigma level.
-	3. Use the model, the coefficients determined for each pair, and the star's stellar parameters to calculate a model value for each pair for that star (pairModelArray).
-	4. Mask any outliers at the 5-sigma level with pairOutlierMask.
-	5. Create pairModelOffsetsArray by subtracting the calculated model values,  and pairModelErrorsArray with the associated statistical errors masked by pairOutlierMask.
-	6. Save the sigma_sys values found for each pair in a two-row (pre, post) array, pairSysErrorArray.
+And that should be it. The data is of course also all still available for individual stars down to individual measurements, allowing for very fine-grained analysis if desired. I'll add more to this if I've forgotten something.
