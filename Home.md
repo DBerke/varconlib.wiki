@@ -19,19 +19,29 @@ import varconlib as vcl
 
 as this is used in VarConLib itself.
 
-### Running tests after installing
+## Running tests after installing
 See [this page](https://github.com/DBerke/varconlib/wiki/Running-tests). Most tests can be run simply with `$ pytest` in the top level directory, but will need some additional data files downloaded to run all tests.
 
-### Selecting transitions and transition pairs
+## Selecting transitions and transition pairs
 See [this page](https://github.com/DBerke/varconlib/wiki/Selecting-transitions-and-transition-pairs).
 
-### Preparing spectra
+## Preparing spectra
 - HARPS: For an explanation of how VarConLib prepares HARPS files, see [this page](https://github.com/DBerke/varconlib/wiki/Preparing-HARPS-spectra-for-measuring-absorption-feature-profiles).
 
-### Fitting transitions in spectra
+## Fitting transitions in spectra
 - HARPS: For explanation of the `find_transitions.py` script and how it works with HARPS spectra, see [here](https://github.com/DBerke/varconlib/wiki/Fitting-absorption-features-in-spectra).
 
 - See [this page](https://github.com/DBerke/varconlib/wiki/Overview-of-the-GaussianFit-class) for an overview of the `GaussianFit` class which handles the actual fitting of absorption features.
 
-### Fitting pair separations across stars
-Described on [this page](https://github.com/DBerke/varconlib/wiki/Fitting-pair-separations-across-stars-as-a-function-of-stellar-parameters) (work in progress).
+## Fitting pair separations across stars
+See [this page](https://github.com/DBerke/varconlib/wiki/Fitting-pair-separations-across-stars-as-a-function-of-stellar-parameters) for a description.
+
+### Fitting parameters found for transitions and pairs from HARPS solar-analogs sample
+The parameters found from fitting transition offsets and pair separations using the stellar, transition, and pair samples of Berke et al. (2022) can be downloaded using the following commands:
+
+```
+$ curl -OL https://www.dropbox.com/s/c8raer80bup2lt7/quadratic_transitions_3.0sigma_params.hdf5.zip
+$ curl -OL https://www.dropbox.com/s/uvxc49lmuzwui96/quadratic_pairs_4.0sigma_params.hdf5.zip
+```
+They're ~30 and ~60 MB in size zipped, and ~100 and ~200 MB unzipped, respectively. They should go in a directory named `fit_params` within the `output_dir` defined in the VarConLib config file.
+
