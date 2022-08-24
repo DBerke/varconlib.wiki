@@ -65,7 +65,7 @@ At this point it is assumed that you have run `find_transitions.py` on a number 
    ```
    $ modify_stars.py <list of star names> --transitions --sigma 3.0
    ```
-   This will go through each star, create a `Star` object, and run `createTransitionModelCorrectedArrays` and `createPairSeparationArrays`. The first method will create the following arrays and add them to the saved information for that `Star`:
+   This will go through each star, create a `Star` object, and run `createTransitionModelCorrectedArrays` and `createPairSeparationArrays`. By default, this will use a function quadratic in effective temperature, metallicity, and surface gravity. (An additional flag, `--linear`, can be provided to use a purely linear function.) The first method will create the following arrays and add them to the saved information for that `Star`:
    * `transitionModelOffsetsArray`: contains the offset from the model for each transition measurement for the star, for all observations. Any values which are found to be outliers beyond the 'sigma' value given will be listed as 'NaN', so that they cannot be accidentally used in future. Generally, unless stated otherwise, values are in m/s; all arrays should also have units attached using the "Unyt" Python package.
    * `transitionModelErrorsArray`: a copy of `fitErrorsArray`, masked so that the same values as `transitionModelOffsetsArray` are NaN.
    * `transitionModelArray`: this array has only two rows, for pre- (0) and post (1) fiber-change observations, with as many columns as transitions. Each column contains the model value(s) for the associated transition.
