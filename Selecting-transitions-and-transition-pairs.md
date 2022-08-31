@@ -7,7 +7,7 @@ This is necessary to run `select_line_pairs.py`. Run the following command in va
 The file is about 359 MB, so it might take a few minutes to download.
 
 ### Additional files
-The file `NIST_formatted_transitions_with_blends.txt` can be downloaded using the following command. It should go into the `varconlib/data` diretory.
+The file `NIST_formatted_transitions_with_blends.txt` can be downloaded using the following command. It should go into the `varconlib/data` directory.
 
 `$ curl -OL https://www.dropbox.com/s/f76d0la4z7yvp9p/NIST_formatted_transitions_with_blends.txt`
 
