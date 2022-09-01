@@ -29,7 +29,7 @@ Before running `select_line_pairs.py`, make sure the directory `varconlib/data/p
 - `$ select_line_pairs.py --query-nist`
     - This step reads `pair_transitions.pkl` and queries the National Institute of Science and Technology (NIST) data base of atomic transitions.
     - It will output a pickled list of Transition objects at `data/pickles/transitions_NIST_returned.pkl`.
-- `$ select_line_pairs.py --match-nist -dw 3300 --de 100000`
+- `$ select_line_pairs.py --match-nist -dw 3300 -de 100000`
     - This step reads `transitions_NIST_returned.pkl` and `pairs_transitions.pkl`, and matches the previously-output list of transitions with the list returned from NIST. The `-dw` and `-de` flags are the same as for `--match-lines`, with a slightly wider tolerance in wavelength found from testing. The purpose of this step is to retrieve additional information about the quantum mechanical configuration of each transition, since the Kurucz list unfortunately has incomplete information.
     - It will output a list of transitions matched with NIST at `data/pickles/transitions_NIST_matched.pkl`.
 - `$ select_line_pairs.py --format-lines`
